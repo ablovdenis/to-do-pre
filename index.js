@@ -45,9 +45,7 @@ function createItem(item) {
     if (textElement.textContent.trim() === "") {
       clone.remove();
     }
-    else{
-      saveTasks(getTasksFromDOM);
-    }
+    saveTasks(getTasksFromDOM);
   });
 
   deleteButton.addEventListener("click", () => {
