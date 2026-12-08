@@ -12,10 +12,12 @@ const formElement = document.querySelector(".to-do__form");
 const inputElement = document.querySelector(".to-do__input");
 
 function loadTasks() {
-  const saved_tasks = JSON.parse(localStorage.getItem("tasks"));
-  if (saved_tasks) {
-    return saved_tasks;
-  } else {
+  try {
+    const savedTasks = JSON.parse(localStorage.getItem("tasks"));
+    return savedTasks;
+  }
+  catch {
+    localStorage.clear();
     return items;
   }
 }
@@ -28,8 +30,24 @@ function createItem(item) {
   const duplicateButton = clone.querySelector(
     ".to-do__item-button_type_duplicate",
   );
+  const editButton = clone.querySelector(".to-do__item-button_type_edit");
 
   textElement.textContent = item;
+
+  
+  editButton.addEventListener("click", () => {
+    textElement.setAttribute("contenteditable", "true");
+    textElement.focus();
+  });
+
+  textElement.addEventListener("blur", () => {
+    textElement.setAttribute("contenteditable", "false");
+    if (textElement.textContent.trim() === "") {
+      clone.remove();
+    }
+    const items = getTasksFromDOM();
+    saveTasks(items);
+  });
 
   deleteButton.addEventListener("click", () => {
     clone.remove();
@@ -37,6 +55,7 @@ function createItem(item) {
     saveTasks(items);
   });
 
+  
   duplicateButton.addEventListener("click", () => {
     const itemName = textElement.textContent;
     const newItem = createItem(itemName);
@@ -63,13 +82,35 @@ function saveTasks(tasks) {
 
 items = loadTasks();
 
-items.forEach((item) => {
-  const node = createItem(item);
-  listElement.append(node);
+// Добавил занесение пустых строк и строк, состоящих только из
+// пробелов, в список плохих элементов для последующего удаления
+// из хранилища (на случай, если пользователь попытается добавить
+// некорректную строку в хранилище напрямую):
+const badItems = [];
+items.forEach((item, key) => {
+  if(item.trim() === "") {
+    badItems.push(key);
+  }
+  else {
+    const node = createItem(item);
+    listElement.append(node);
+  }
 });
+
+badItems.forEach((key) => {
+  items.splice(key, key);
+})
+
+badItems.splice(0);
+
+saveTasks(items);
 
 formElement.addEventListener("submit", (event) => {
   event.preventDefault();
+  const value = inputElement.value.trim();
+  if (value === "") {
+    return;
+  }
   const node = createItem(inputElement.value);
   listElement.prepend(node);
   items = getTasksFromDOM();
