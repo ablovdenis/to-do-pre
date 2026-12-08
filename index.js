@@ -45,14 +45,14 @@ function createItem(item) {
     if (textElement.textContent.trim() === "") {
       clone.remove();
     }
-    const items = getTasksFromDOM();
-    saveTasks(items);
+    else{
+      saveTasks(getTasksFromDOM);
+    }
   });
 
   deleteButton.addEventListener("click", () => {
     clone.remove();
-    const items = getTasksFromDOM();
-    saveTasks(items);
+    saveTasks(getTasksFromDOM());
   });
 
   
@@ -60,8 +60,7 @@ function createItem(item) {
     const itemName = textElement.textContent;
     const newItem = createItem(itemName);
     listElement.prepend(newItem);
-    const items = getTasksFromDOM();
-    saveTasks(items);
+    saveTasks(getTasksFromDOM());
   });
 
   return clone;
