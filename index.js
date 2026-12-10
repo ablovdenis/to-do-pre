@@ -1,4 +1,4 @@
-let items = [
+const items = [
   "Сделать проектную работу",
   "Полить цветы",
   "Пройти туториал по Реакту",
@@ -12,13 +12,27 @@ const formElement = document.querySelector(".to-do__form");
 const inputElement = document.querySelector(".to-do__input");
 
 function loadTasks() {
+  const raw = localStorage.getItem("tasks");
+  if (raw === null) {
+    return;
+  }
+  let savedTasks;
   try {
-    const savedTasks = JSON.parse(localStorage.getItem("tasks"));
-    return savedTasks;
+    savedTasks = JSON.parse(raw);
   }
   catch {
-    localStorage.clear();
-    return items;
+    localStorage.removeItem("tasks");
+    return;
+  }
+  if (Array.isArray(savedTasks)) {
+    const clean = savedTasks.filter((item) => {
+      return (typeof item === "string" && item.trim() !== "");
+    });
+    items.splice(0);
+    items.push(...clean);
+  }
+  else {
+    localStorage.removeItem("tasks");
   }
 }
 
@@ -46,6 +60,13 @@ function createItem(item) {
       clone.remove();
     }
     saveTasks(getTasksFromDOM());
+  });
+
+  textElement.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      textElement.blur();
+    }
   });
 
   deleteButton.addEventListener("click", () => {
@@ -77,28 +98,13 @@ function saveTasks(tasks) {
   localStorage.setItem("tasks", JSON.stringify(tasks));
 }
 
-items = loadTasks();
 
-// Добавил занесение пустых строк и строк, состоящих только из
-// пробелов, в список плохих элементов для последующего удаления
-// из хранилища (на случай, если пользователь попытается добавить
-// некорректную строку в хранилище напрямую):
-const badItems = [];
+loadTasks();
+
 items.forEach((item, key) => {
-  if(item.trim() === "") {
-    badItems.push(key);
-  }
-  else {
-    const node = createItem(item);
-    listElement.append(node);
-  }
+  const node = createItem(item);
+  listElement.append(node);
 });
-
-badItems.forEach((key) => {
-  items.splice(key, key);
-})
-
-badItems.splice(0);
 
 saveTasks(items);
 
@@ -110,7 +116,10 @@ formElement.addEventListener("submit", (event) => {
   }
   const node = createItem(inputElement.value);
   listElement.prepend(node);
-  items = getTasksFromDOM();
+  items.splice(0);
+  getTasksFromDOM().forEach((item) => {
+    items.push(item);
+  })
   saveTasks(items);
   inputElement.value = "";
 });
