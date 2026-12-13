@@ -65,6 +65,9 @@ function createItem(item) {
   textElement.addEventListener("keydown", (event) => {
     if (event.key === "Enter") {
       event.preventDefault();
+      if (textElement.textContent.trim() === "") {
+        return;
+      }
       textElement.blur();
     }
   });
